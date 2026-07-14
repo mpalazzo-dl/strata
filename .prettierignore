@@ -1,0 +1,8 @@
+dist
+node_modules
+coverage
+package-lock.json
+
+# Hand-formatted deliverable docs (tables/wrapping) — keep as authored
+*.md
+docs

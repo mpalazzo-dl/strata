@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f0eee9;font-family:'Patrick Hand',system-ui,sans-serif;color:#222}
+a{color:#2a78d6}a:hover{color:#1b5fb0}
+.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}
+.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}
+.dv-tname{font:600 15px/1.2 system-ui,sans-serif;color:#1a1a1a}
+.dv-opts{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 13px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)}
+.dv-card{max-width:100%;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
+.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}
+.dv-next{margin:26px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5)}
+.subhd{width:100%;font:600 12px ui-monospace,Menlo,monospace;color:#999;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 6px}
+.b{border:1.5px solid #444;border-radius:4px;background:#fff}
+.soft{border:1.5px solid #bbb;border-radius:4px;background:#fff}
+.dash{border:1.5px dashed #aaa;border-radius:4px}
+.hatch{background:repeating-linear-gradient(45deg,#f1efe9 0 5px,#fff 5px 10px);border:1.5px solid #ccc;border-radius:4px}
+.dark{background:#2b2b2b;color:#ddd;border-radius:4px}
+.lbl{font:11px/1.4 ui-monospace,Menlo,monospace;color:#888}
+.mono{font-family:ui-monospace,Menlo,monospace}
+.hand{font-size:14px;color:#2a78d6}
+.callout{font-size:13.5px;color:#c2543a}
+.tl{height:6px;background:#ddd;border-radius:3px}
+.pill{border:1.5px solid #444;border-radius:999px;padding:1px 10px;font-size:12px;white-space:nowrap;background:#fff}
+.chip{border:1.5px solid #2a78d6;color:#2a78d6;border-radius:999px;padding:1px 10px;font-size:12px;white-space:nowrap;background:#eef4fc}
+.btn{border:1.5px solid #444;border-radius:4px;padding:2px 10px;font-size:12.5px;background:#fff;white-space:nowrap}
+.btnp{border:1.5px solid #222;border-radius:4px;padding:2px 10px;font-size:12.5px;background:#222;color:#fff;white-space:nowrap}
+.row{display:flex;gap:8px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#444;flex:none}
+.node{border:1.5px solid #444;border-radius:4px;background:#fff;padding:2px 8px;font-size:11px;font-family:ui-monospace,Menlo,monospace;position:absolute;white-space:nowrap}
+.flowarrow{font-size:26px;color:#999;align-self:center;flex:none;padding:0 2px}
+.panelhd{display:flex;justify-content:space-between;align-items:center;font:600 11px ui-monospace,Menlo,monospace;color:#555;letter-spacing:.04em}
+.w2{font-family:'IBM Plex Sans',system-ui,sans-serif;color:#232220;font-size:13px}
+.m2{font-family:'IBM Plex Mono',Menlo,monospace}
+.p{background:#fff;border:1px solid #e3e1dc;border-radius:6px}
+.mut{color:#8a877f}
+.kbd{font:10.5px 'IBM Plex Mono',monospace;border:1px solid #d5d3cd;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff;color:#6b6963;white-space:nowrap}
+.tag{font:10.5px 'IBM Plex Mono',monospace;padding:1px 7px;border-radius:99px;background:#efedea;color:#6b6963;white-space:nowrap}
+.tagw{font:10.5px 'IBM Plex Mono',monospace;padding:1px 7px;border-radius:99px;background:#fbeae4;color:#c2543a;white-space:nowrap}
+.tagb{font:10.5px 'IBM Plex Mono',monospace;padding:1px 7px;border-radius:99px;background:#e7f0fc;color:#2a78d6;white-space:nowrap}
+.aic{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#8a877f;position:relative}
+.aic-on{background:#e7f0fc;color:#2a78d6}
+.rowi{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;font-size:12.5px}
+.gnode{position:absolute;background:#fff;border:1px solid #d5d3cd;border-radius:7px;padding:5px 10px;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:11.5px;font-family:'IBM Plex Mono',monospace;white-space:nowrap;z-index:2}
+.edge{position:absolute;background:#cfccc5;height:1.5px;transform-origin:0 0;z-index:1}
+.btn2{border:1px solid #d5d3cd;border-radius:6px;padding:3px 11px;font-size:12px;background:#fff;white-space:nowrap;font-family:'IBM Plex Sans',system-ui,sans-serif}
+.btn2p{border:1px solid #2a78d6;border-radius:6px;padding:3px 11px;font-size:12px;background:#2a78d6;color:#fff;white-space:nowrap;font-family:'IBM Plex Sans',system-ui,sans-serif}
+.sb{display:flex;align-items:center;gap:14px;padding:3px 12px;background:#f1efea;border-top:1px solid #e3e1dc;font:11px 'IBM Plex Mono',monospace;color:#6b6963}
+</style>
+</helmet>
+
+<section class="dv-turn" id="t4">
+<div class="dv-thd"><a class="dv-tid" href="#t4">4</a><span class="dv-tname">Embedded in Contentful — sidebar widget, dialog launcher (<a class="dv-oid" href="#2b">2b</a>), full-page app (<a class="dv-oid" href="#3a">3a</a> shell). Host chrome is schematic</span></div>
+<div class="dv-opts">
+
+<!-- ============ 4a SIDEBAR WIDGET ============ -->
+<div class="dv-opt" id="4a">
+<div class="dv-olabel"><a class="dv-oid" href="#4a">4a</a>Entry sidebar location — Strata widget in the entry editor</div>
+<div class="dv-card w2" style="width:1140px">
+<div style="display:flex;flex-direction:column;height:640px;background:#f7f9fa">
+  <!-- host top bar -->
+  <div style="display:flex;align-items:center;gap:18px;padding:9px 16px;background:#26334b;color:#cdd5e0;font-size:12.5px" data-screen-label="host nav">
+    <span style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:500">⬒ acme-web ▾</span>
+    <span style="color:#fff;border-bottom:2px solid #7ba7f7;padding-bottom:2px">Content</span><span>Media</span><span>Content model</span><span>Apps</span><span>Settings</span>
+    <span style="margin-left:auto">⌕</span><span style="width:20px;height:20px;border-radius:50%;background:#4a5a78"></span>
+  </div>
+  <!-- breadcrumb -->
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid #e5e8eb;font-size:12.5px"><span class="mut">← Content / blogPost</span><span style="font-weight:600;font-size:13.5px">Summer launch post</span><span class="tag" style="background:#e6f4ec;color:#2a9d5b">published</span><span class="mut" style="margin-left:auto">all changes saved</span></div>
+  <!-- editor body -->
+  <div style="display:flex;flex:1;gap:0;min-height:0">
+    <div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:18px 26px;overflow:hidden" data-screen-label="host entry fields">
+      <div style="display:flex;flex-direction:column;gap:5px"><span class="mut" style="font-size:11px">Title</span><div style="padding:8px 12px;border:1px solid #d3dce0;border-radius:6px;background:#fff;font-size:14px">Summer launch post</div></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><span class="mut" style="font-size:11px">Slug</span><div class="m2" style="padding:8px 12px;border:1px solid #d3dce0;border-radius:6px;background:#fff;font-size:12px;color:#5b6770;width:320px">summer-launch-post</div></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><span class="mut" style="font-size:11px">Body</span><div style="border:1px solid #d3dce0;border-radius:6px;background:#fff;padding:12px;display:flex;flex-direction:column;gap:8px"><div class="tl" style="width:92%"></div><div class="tl" style="width:84%"></div><div class="hatch" style="height:70px;border-radius:5px"></div><div class="tl" style="width:76%"></div><div class="tl" style="width:88%"></div></div></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><span class="mut" style="font-size:11px">Hero · reference</span><div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #d3dce0;border-radius:6px;background:#fff;font-size:12.5px">◎ hero-banner<span class="tag" style="background:#e6f4ec;color:#2a9d5b">published</span><span class="mut" style="margin-left:auto">⋮</span></div></div>
+    </div>
+    <!-- host sidebar -->
+    <div style="width:300px;display:flex;flex-direction:column;gap:12px;padding:16px;border-left:1px solid #e5e8eb;background:#fff;overflow:hidden" data-screen-label="entry sidebar">
+      <div style="border:1px solid #e5e8eb;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;opacity:.55">
+        <span class="mut" style="font-size:11px;font-weight:600;letter-spacing:.05em">PUBLISHING (native)</span>
+        <div style="display:flex;gap:8px"><span class="btn2p" style="flex:1;text-align:center;background:#2a9d5b;border-color:#2a9d5b">Publish changes</span><span class="btn2">▾</span></div>
+        <div class="tl" style="width:60%"></div>
+      </div>
+      <!-- STRATA WIDGET -->
+      <div style="border:1px solid #d5d3cd;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #efedea"><span style="width:16px;height:16px;border-radius:4px;background:#232220;color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px">S</span><span style="font-weight:600;font-size:12.5px">Strata</span><span class="mut" style="margin-left:auto">⋯</span></div>
+        <div style="display:flex;flex-direction:column;gap:7px;padding:11px 12px;font-size:12px">
+          <div style="display:flex;justify-content:space-between"><span class="mut">referenced by</span><span class="m2" style="font-size:11.5px">4 entries</span></div>
+          <div style="display:flex;justify-content:space-between"><span class="mut">references out</span><span class="m2" style="font-size:11.5px">12</span></div>
+          <div style="display:flex;justify-content:space-between"><span class="mut">webhooks on publish</span><span class="m2" style="font-size:11.5px">3</span></div>
+          <div style="display:flex;justify-content:space-between"><span class="mut">last CMA touch</span><span class="m2" style="font-size:11.5px">ci · 11:52</span></div>
+          <div style="display:flex;align-items:center;gap:7px;padding:6px 9px;background:#fdf6f4;border-radius:6px;font-size:11.5px;color:#c2543a">⚠ in running job: bulk unpublish<span style="margin-left:auto">→</span></div>
+        </div>
+        <div style="display:flex;gap:6px;padding:0 12px 10px"><span class="btn2" style="flex:1;text-align:center;font-size:11.5px">◉ graph</span><span class="btn2" style="flex:1;text-align:center;font-size:11.5px">⚡ hooks</span><span class="btn2" style="flex:1;text-align:center;font-size:11.5px">⋯ cmd</span></div>
+        <div style="padding:0 12px 12px"><div class="btn2p" style="text-align:center;padding:6px">Open Strata ⌘⇧K ⤢</div></div>
+      </div>
+      <div class="mut" style="font-size:11px;line-height:1.5">✎ widget = glanceable blast-radius for THIS entry + one-tap escalation. “cmd” runs a quick command inline without opening the dialog</div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ============ 4b DIALOG ============ -->
+<div class="dv-opt" id="4b">
+<div class="dv-olabel"><a class="dv-oid" href="#4b">4b</a>Dialog location — <a class="dv-oid" href="#2b">2b</a> palette + scoped command center over the editor</div>
+<div class="dv-card w2" style="width:1140px">
+<div style="position:relative;height:640px;background:#f7f9fa;overflow:hidden">
+  <!-- ghosted host behind -->
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column">
+    <div style="height:38px;background:#26334b"></div>
+    <div style="height:40px;background:#fff;border-bottom:1px solid #e5e8eb"></div>
+    <div style="display:flex;flex:1"><div style="flex:1;padding:18px 26px;display:flex;flex-direction:column;gap:12px"><div class="tl" style="width:50%;height:10px"></div><div class="tl" style="width:85%"></div><div class="hatch" style="height:90px"></div><div class="tl" style="width:70%"></div></div><div style="width:300px;background:#fff;border-left:1px solid #e5e8eb"></div></div>
+  </div>
+  <div style="position:absolute;inset:0;background:rgba(24,32,46,.45)"></div>
+  <!-- dialog -->
+  <div style="position:absolute;top:48px;left:50%;transform:translateX(-50%);width:880px;background:#fff;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden" data-screen-label="strata dialog">
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #efedea">
+      <span style="width:18px;height:18px;border-radius:5px;background:#232220;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px">S</span><span style="font-weight:600;font-size:13px">Strata</span>
+      <span class="tagb">scope: entry summer-launch-post ✕</span><span class="tag">master</span>
+      <span class="mut" style="margin-left:auto;font-size:12px">open full page ⤢</span><span class="mut">esc ✕</span>
+    </div>
+    <!-- palette -->
+    <div style="display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid #efedea;background:#fbfaf8">
+      <span class="m2" style="color:#2a78d6;font-weight:500">&gt;</span><span class="m2" style="font-size:13px">where is this entry used?<span style="border-left:1.5px solid #232220"></span></span><span class="tag" style="margin-left:auto">command mode</span>
+    </div>
+    <div style="display:flex;flex-direction:column;padding:6px 8px;border-bottom:1px solid #efedea">
+      <div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:#e7f0fc;border-radius:7px"><span style="color:#2a78d6">◉</span><div style="flex:1;font-size:12.5px;font-weight:500">Show reference graph <span class="mut" style="font-weight:400">— scoped to this entry</span></div><span class="kbd">↵</span></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:7px 10px"><span class="mut">⬡</span><div style="flex:1;font-size:12.5px">List entries referencing this <span class="mut">— 4</span></div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:7px 10px"><span style="color:#2a78d6">✦</span><div style="flex:1;font-size:12.5px">Ask Agent <span class="mut">— “what breaks if I unpublish this?”</span></div><span class="kbd">⌘A</span></div>
+    </div>
+    <!-- result area -->
+    <div style="display:flex;gap:0;height:270px">
+      <div style="flex:1.4;position:relative;background:radial-gradient(circle,#e3e1dc 1px,transparent 1px) 0 0/16px 16px,#f6f5f2" data-screen-label="dialog graph">
+        <div class="edge" style="left:150px;top:96px;width:140px;transform:rotate(-20deg)"></div>
+        <div class="edge" style="left:150px;top:112px;width:120px;transform:rotate(28deg)"></div>
+        <div class="edge" style="left:300px;top:60px;width:120px;transform:rotate(14deg)"></div>
+        <div class="gnode" style="left:44px;top:88px;border-color:#2a78d6;box-shadow:0 0 0 3px #e7f0fc"><span style="color:#2a78d6;font-weight:500">▤ summer-launch-post</span></div>
+        <div class="gnode" style="left:292px;top:44px">▤ page/news</div>
+        <div class="gnode" style="left:418px;top:70px">▤ page/home</div>
+        <div class="gnode" style="left:272px;top:142px">◎ hero-banner</div>
+        <div class="tag" style="position:absolute;bottom:8px;left:8px">4 in · 12 out · depth 1 ▾</div>
+        <div style="position:absolute;bottom:8px;right:8px"><span class="btn2" style="font-size:11px">open in full graph ⤢</span></div>
+      </div>
+      <div style="width:250px;display:flex;flex-direction:column;gap:8px;padding:12px;border-left:1px solid #efedea">
+        <span class="mut" style="font-size:10.5px;font-weight:600;letter-spacing:.05em">THIS ENTRY</span>
+        <div style="display:flex;gap:6px"><span class="tag">blogPost</span><span class="tag" style="background:#e6f4ec;color:#2a9d5b">published v14</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px"><span class="mut">webhooks on publish</span><span class="m2" style="font-size:11px">3</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px"><span class="mut">in scheduled release</span><span class="m2" style="font-size:11px">Jul 14</span></div>
+        <span class="mut" style="font-size:10.5px;font-weight:600;letter-spacing:.05em;margin-top:6px">RECENT RUNS · SCOPED</span>
+        <div class="rowi" style="font-size:11.5px;padding:3px 6px"><span class="tag" style="background:#e6f4ec;color:#2a9d5b">✓</span>ref check<span class="mut" style="margin-left:auto">11:40</span></div>
+        <div class="rowi" style="font-size:11.5px;padding:3px 6px"><span class="tagb">running</span>bulk unpublish<span class="mut" style="margin-left:auto">14/23</span></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:14px;padding:7px 16px;background:#fbfaf8;border-top:1px solid #efedea;font-size:11px;color:#8a877f"><span><span class="m2" style="color:#232220">&gt;</span> commands</span><span><span class="m2" style="color:#232220">@</span> entries</span><span><span class="m2" style="color:#232220">#</span> types</span><span><span class="m2" style="color:#232220">$</span> envs</span><span style="margin-left:auto">remove scope chip → whole-space commands</span></div>
+  </div>
+</div>
+</div>
+<div class="hand" style="max-width:1120px">✎ launched from the widget (or ⌘⇧K anywhere in Contentful). It’s the FULL command center — the entry is just a pre-filled scope chip; pop it off and you’re operating on the whole space without leaving the editor. “open full page ⤢” carries session + scope</div>
+</div>
+
+<!-- ============ 4c FULL PAGE ============ -->
+<div class="dv-opt" id="4c">
+<div class="dv-olabel"><a class="dv-oid" href="#4c">4c</a>Full-page app location — <a class="dv-oid" href="#3a">3a</a> shell under the host nav</div>
+<div class="dv-card w2" style="width:1140px">
+<div style="display:flex;flex-direction:column;height:640px;background:#f6f5f2">
+  <!-- host top bar -->
+  <div style="display:flex;align-items:center;gap:18px;padding:9px 16px;background:#26334b;color:#cdd5e0;font-size:12.5px" data-screen-label="host nav">
+    <span style="display:flex;align-items:center;gap:8px;color:#fff;font-weight:500">⬒ acme-web ▾</span>
+    <span>Content</span><span>Media</span><span>Content model</span><span style="color:#fff;border-bottom:2px solid #7ba7f7;padding-bottom:2px">Apps</span><span>Settings</span>
+    <span style="margin-left:auto">⌕</span><span style="width:20px;height:20px;border-radius:50%;background:#4a5a78"></span>
+  </div>
+  <!-- strata command bar -->
+  <div style="display:flex;align-items:center;gap:14px;padding:8px 14px;background:#fff;border-bottom:1px solid #e3e1dc">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px"><span style="width:18px;height:18px;border-radius:5px;background:#232220;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px">S</span>Strata</div>
+    <div style="flex:1;display:flex;align-items:center;gap:10px;max-width:620px;margin:0 auto;padding:6px 14px;background:#f6f5f2;border:1px solid #e3e1dc;border-radius:9px;color:#8a877f;font-size:12.5px"><span>⌕</span>Search entries, run commands, jump anywhere<span class="kbd" style="margin-left:auto">⌘K</span></div>
+    <div style="display:flex;align-items:center;gap:8px"><span class="tag">master ▾</span><span class="tagb">! 1 running</span><span class="mut" style="font-size:11px;color:#2a78d6">↩ 9:41</span></div>
+  </div>
+  <div style="display:flex;flex:1;min-height:0">
+    <div style="width:172px;display:flex;flex-direction:column;gap:1px;padding:12px 8px;background:#fbfaf8;border-right:1px solid #e3e1dc">
+      <div class="rowi" style="background:#e7f0fc;color:#2a78d6;font-weight:500">⌂ Overview</div>
+      <div class="rowi">◉ Graph</div>
+      <div class="rowi">▤ Content</div>
+      <div class="rowi">⇄ Environments<span class="tagw" style="margin-left:auto">1</span></div>
+      <div class="rowi">⚡ Webhooks<span class="tagw" style="margin-left:auto">2</span></div>
+      <div class="rowi">▶ Runbooks</div>
+      <div class="rowi">✦ Agent</div>
+      <div class="rowi mut" style="margin-top:auto">⚙ Settings</div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px;padding:16px 20px;overflow:hidden" data-screen-label="overview">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font-size:15px;font-weight:600">Overview</span><span class="mut" style="font-size:12px">last 24h ▾</span></div>
+      <div class="p" style="display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #efedea"><span style="color:#c2543a">⚠</span><div style="flex:1;font-size:12.5px;font-weight:500">deploy-hook failing <span class="tagw">×14</span></div><span class="btn2" style="font-size:11px">payloads</span><span class="btn2p" style="font-size:11px">retry all</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 14px"><span style="color:#c2543a">⇄</span><div style="flex:1;font-size:12.5px;font-weight:500">staging drift <span class="tagw">1 breaking</span></div><span class="btn2" style="font-size:11px">view diff</span><span class="btn2p" style="font-size:11px">plan sync…</span></div>
+      </div>
+      <div style="display:flex;gap:12px;flex:1;min-height:0">
+        <div class="p" style="flex:1.3;display:flex;flex-direction:column;gap:1px;padding:6px;overflow:hidden">
+          <span class="mut" style="font-size:10.5px;font-weight:600;letter-spacing:.05em;padding:4px 8px">ACTIVITY</span>
+          <div class="rowi" style="font-size:11.5px;padding:3px 8px"><span class="m2">entry.publish</span>blog/42<span class="mut" style="margin-left:auto">jt · 12:01</span></div>
+          <div class="rowi" style="font-size:11.5px;padding:3px 8px"><span class="m2">entry.unpublish</span>×23 batch <span class="tagb">strata</span><span class="mut" style="margin-left:auto">11:40</span></div>
+          <div class="rowi" style="font-size:11.5px;padding:3px 8px"><span class="m2">contentType.update</span>page<span class="mut" style="margin-left:auto">ci · 11:52</span></div>
+        </div>
+        <div class="p" style="flex:1;display:flex;flex-direction:column;gap:1px;padding:6px">
+          <span class="mut" style="font-size:10.5px;font-weight:600;letter-spacing:.05em;padding:4px 8px">RECENT RUNS</span>
+          <div class="rowi" style="font-size:11.5px;padding:3px 8px"><span class="tagb">running</span>bulk unpublish<span class="mut m2" style="margin-left:auto;font-size:11px">14/23</span></div>
+          <div class="rowi" style="font-size:11.5px;padding:3px 8px"><span class="tag" style="background:#e6f4ec;color:#2a9d5b">✓</span>env diff<span class="btn2" style="margin-left:auto;padding:1px 8px;font-size:11px">⟳</span></div>
+        </div>
+        <div class="p" style="flex:.8;display:flex;flex-direction:column;gap:8px;padding:12px">
+          <span class="mut" style="font-size:10.5px;font-weight:600;letter-spacing:.05em">HEALTH</span>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px"><span>CMA p95</span><span class="m2" style="font-size:11px">142ms</span></div>
+          <div class="hatch" style="height:30px;border-radius:5px"></div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px"><span>rate limit</span><span class="m2" style="font-size:11px">12%</span></div>
+          <div style="height:5px;background:#efedea;border-radius:99px"><div style="width:12%;height:100%;background:#2a9d5b;border-radius:99px"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="hand" style="max-width:1120px">✎ full-page app renders below Contentful’s nav — Strata’s own bar stays slim so the two chromes don’t stack heavily. Same session/scope deep-links from <a class="dv-oid" href="#4b">4b</a> land here. Overview shown (<a class="dv-oid" href="#2c">2c</a> triage pattern); rail switches views</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: “tighten the widget in <a class="dv-oid" href="#4a">4a</a>” · “show the dialog running a destructive command with dry-run” · “pick <a class="dv-oid" href="#3a">3a</a>/<a class="dv-oid" href="#3b">3b</a>/<a class="dv-oid" href="#3c">3c</a> as the shell and I’ll build all its views”</p>
+</section>
+
+<section class="dv-turn" id="t3">
+<div class="dv-thd"><a class="dv-tid" href="#t3">3</a><span class="dv-tname">Full-page app shell — 3 directions built around the <a class="dv-oid" href="#2b">2b</a> palette (not VS Code)</span></div>
+<div class="dv-opts">
+
+<!-- ============ 3a COMMAND BAR SHELL ============ -->
+<div class="dv-opt" id="3a">
+<div class="dv-olabel"><a class="dv-oid" href="#3a">3a</a>Command-bar shell — the palette docked permanently at top; slim rail for browsing</div>
+<div class="dv-card w2" style="width:1140px">
+<div style="display:flex;flex-direction:column;height:620px;background:#f6f5f2">
+  <!-- top: docked command bar -->
+  <div style="display:flex;align-items:center;gap:14px;padding:8px 14px;background:#fff;border-bottom:1px solid #e3e1dc" data-screen-label="command bar">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px"><span style="width:18px;height:18px;border-radius:5px;background:#232220;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px">S</span>Strata</div>
+    <div style="flex:1;display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto;padding:6px 14px;background:#f6f5f2;border:1.5px solid #2a78d6;border-radius:9px;box-shadow:0 0 0 3px #e7f0fc">
+      <span class="m2" style="color:#2a78d6;font-weight:500">&gt;</span>
+      <span class="m2" style="font-size:13px;color:#232220">show entries linked to old-logo<span style="border-left:1.5px solid #232220"></span></span>
+      <span class="tag" style="margin-left:auto">command mode</span><span class="kbd">↵</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px"><span class="tag">acme-web / master ▾</span><span class="tagb">! 1 running</span><span style="width:22px;height:22px;border-radius:50%;background:#d5d3cd"></span></div>
+  </div>
+  <div style="display:flex;flex:1;min-height:0">
+    <!-- rail -->
+    <div style="width:172px;display:flex;flex-direction:column;gap:1px;padding:12px 8px;background:#fbfaf8;border-right:1px solid #e3e1dc" data-screen-label="nav rail">
+      <div class="rowi">⌂ Overview</div>
+      <div class="rowi" style="background:#e7f0fc;color:#2a78d6;font-weight:500">◉ Graph</div>
+      <div class="rowi">▤ Content</div>
+      <div class="rowi">⇄ Environments</div>
+      <div class="rowi">⚡ Webhooks<span class="tagw" style="margin-left:auto">2</span></div>
+      <div class="rowi">▶ Runbooks</div>
+      <div class="rowi">✦ Agent</div>
+      <div class="rowi mut" style="margin-top:auto">⚙ Settings</div>
+    </div>
+    <!-- canvas -->
+    <div style="flex:1;position:relative;background:radial-gradient(circle,#dedcd6 1px,transparent 1px) 0 0/18px 18px,#f6f5f2" data-screen-label="graph canvas">
+      <div style="position:absolute;top:12px;left:14px;display:flex;gap:8px;align-items:center;z-index:3"><span style="font-size:14px;font-weight:600">Graph</span><span class="tagb">query: linked to old-logo · 23 results</span><span class="btn2">clear</span></div>
+      <div style="position:absolute;top:12px;right:12px;display:flex;gap:6px;z-index:3"><span class="btn2">⤢ fit</span><span class="btn2">depth: 2 ▾</span><span class="btn2">save view</span></div>
+      <div class="edge" style="left:200px;top:150px;width:170px;transform:rotate(18deg)"></div>
+      <div class="edge" style="left:420px;top:200px;width:130px;transform:rotate(-24deg)"></div>
+      <div class="edge" style="left:420px;top:215px;width:140px;transform:rotate(26deg)"></div>
+      <div class="edge" style="left:230px;top:320px;width:150px;transform:rotate(-38deg)"></div>
+      <div class="gnode" style="left:96px;top:128px">🖼 old-logo.svg<div style="font-size:9.5px;color:#c2543a;font-family:'IBM Plex Sans',sans-serif">23 inbound refs</div></div>
+      <div class="gnode" style="left:376px;top:186px;border-color:#2a78d6;box-shadow:0 0 0 3px #e7f0fc"><span style="color:#2a78d6;font-weight:500">▤ page/home</span></div>
+      <div class="gnode" style="left:560px;top:142px">▤ blogPost ×18 ⊕</div>
+      <div class="gnode" style="left:568px;top:262px">▤ nav/main</div>
+      <div class="gnode" style="left:120px;top:308px">◇ brand-theme</div>
+      <div style="position:absolute;bottom:56px;left:14px;display:flex;gap:8px;z-index:3"><span class="btn2">select all 23</span><span class="btn2p">run command on selection ▾</span></div>
+      <!-- floating job pill -->
+      <div style="position:absolute;bottom:12px;right:12px;display:flex;align-items:center;gap:10px;padding:6px 12px;background:#fff;border:1px solid #e3e1dc;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.08);z-index:3">
+        <span class="tagb">running</span><span class="m2" style="font-size:11.5px">bulk unpublish</span>
+        <div style="width:90px;height:5px;background:#efedea;border-radius:99px"><div style="width:60%;height:100%;background:#2a78d6;border-radius:99px"></div></div>
+        <span class="mut m2" style="font-size:11px">14/23</span><span class="mut">▾</span>
+      </div>
+    </div>
+    <!-- context panel (selection only) -->
+    <div style="width:230px;display:flex;flex-direction:column;gap:8px;background:#fbfaf8;border-left:1px solid #e3e1dc;padding:12px" data-screen-label="context panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f">SELECTION<span class="mut" style="font-weight:400">✕</span></div>
+      <div class="p" style="padding:10px;display:flex;flex-direction:column;gap:6px">
+        <div style="font-weight:600;font-size:13px">▤ page/home</div>
+        <div style="display:flex;gap:6px"><span class="tag">page</span><span class="tag" style="background:#e6f4ec;color:#2a9d5b">published</span></div>
+        <div class="mut" style="font-size:11.5px">links old-logo in field: footer.logo</div>
+      </div>
+      <span class="btn2">open in Contentful ↗</span>
+      <span class="btn2">replace this ref…</span>
+      <div class="mut" style="font-size:11px;margin-top:auto">panel appears only on selection — canvas is full-width otherwise</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="hand" style="max-width:1120px">✎ the <a class="dv-oid" href="#2b">2b</a> palette is docked, always visible, always focused with ⌘K — typing is the primary nav. The rail is for browsing when you don’t know what to type. Query results paint the canvas (here: graph filtered to the query). Jobs collapse to a floating pill, expandable</div>
+</div>
+
+<!-- ============ 3b OBSERVE / ACT SPLIT ============ -->
+<div class="dv-opt" id="3b">
+<div class="dv-olabel"><a class="dv-oid" href="#3b">3b</a>Observe / Act split — live space state on the left, everything you do on the right</div>
+<div class="dv-card w2" style="width:1140px">
+<div style="display:flex;flex-direction:column;height:620px;background:#f6f5f2">
+  <div style="display:flex;align-items:center;gap:12px;padding:7px 14px;background:#fff;border-bottom:1px solid #e3e1dc">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px"><span style="width:18px;height:18px;border-radius:5px;background:#232220;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px">S</span>Strata</div>
+    <span class="tag">acme-web / master ▾</span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px"><span class="kbd">⌘K</span><span style="width:22px;height:22px;border-radius:50%;background:#d5d3cd"></span></div>
+  </div>
+  <div style="display:flex;flex:1;min-height:0">
+    <!-- OBSERVE -->
+    <div style="width:46%;display:flex;flex-direction:column;gap:10px;padding:14px;border-right:1px solid #e3e1dc;overflow:hidden" data-screen-label="observe pane">
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f">SPACE STATE<span class="tag" style="margin-left:auto">⟳ live</span></div>
+      <div class="p" style="display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #efedea"><span style="color:#c2543a">⚠</span><div style="flex:1;font-size:12.5px">deploy-hook failing <span class="tagw">×14</span></div><span class="btn2" style="padding:1px 9px;font-size:11px">act →</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px"><span style="color:#c2543a">⇄</span><div style="flex:1;font-size:12.5px">staging drift <span class="tagw">1 breaking</span></div><span class="btn2" style="padding:1px 9px;font-size:11px">act →</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f;margin-top:2px">GRAPH<span class="mut" style="font-weight:400;margin-left:auto">↗ expand</span></div>
+      <div style="flex:1;position:relative;background:radial-gradient(circle,#dedcd6 1px,transparent 1px) 0 0/16px 16px,#fbfaf8;border:1px solid #e3e1dc;border-radius:8px;min-height:0">
+        <div class="edge" style="left:120px;top:66px;width:130px;transform:rotate(22deg)"></div>
+        <div class="edge" style="left:290px;top:100px;width:110px;transform:rotate(-18deg)"></div>
+        <div class="gnode" style="left:36px;top:48px;box-shadow:0 0 0 3px #fdeee8;border-color:#c2543a">🖼 old-logo <span style="color:#c2543a">×23</span></div>
+        <div class="gnode" style="left:246px;top:88px">▤ page/home</div>
+        <div class="gnode" style="left:396px;top:60px">▤ blogPost ×18</div>
+        <div class="tagb" style="position:absolute;bottom:8px;left:8px">highlighting: entries affected by the run on the right →</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f;margin-top:2px">ACTIVITY</div>
+      <div class="p" style="display:flex;flex-direction:column;gap:1px;padding:5px">
+        <div class="rowi" style="font-size:11.5px;padding:3px 8px"><span class="m2">entry.publish</span>blog/42<span class="mut" style="margin-left:auto">jt · 12:01</span></div>
+        <div class="rowi" style="font-size:11.5px;padding:3px 8px"><span class="m2">contentType.update</span>page<span class="mut" style="margin-left:auto">ci · 11:52</span></div>
+      </div>
+    </div>
+    <!-- ACT -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:14px;overflow:hidden" data-screen-label="act pane">
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f">ACT</div>
+      <div style="display:flex;align-items:center;gap:10px;padding:7px 14px;background:#fff;border:1.5px solid #2a78d6;border-radius:9px;box-shadow:0 0 0 3px #e7f0fc">
+        <span class="m2" style="color:#2a78d6;font-weight:500">&gt;</span><span class="m2" style="font-size:13px">unpublish entries linked to old-logo<span style="border-left:1.5px solid #232220"></span></span>
+        <span class="tag" style="margin-left:auto">CLI</span><span class="tag">natural</span><span class="tagb">✦ agent</span>
+      </div>
+      <!-- run detail -->
+      <div class="p" style="flex:1;display:flex;flex-direction:column;gap:10px;padding:14px;min-height:0">
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-size:13px;font-weight:600">Bulk unpublish</span><span class="tagw">destructive</span><span class="tag" style="margin-left:auto">dry run</span></div>
+        <div style="display:flex;gap:16px;font-size:12px"><span><strong>23</strong> <span class="mut">entries affected</span></span><span><strong style="color:#c2543a">1</strong> <span class="mut">link will break</span></span><span><strong>3</strong> <span class="mut">webhooks will fire</span></span></div>
+        <div style="display:flex;flex-direction:column;border:1px solid #efedea;border-radius:7px;overflow:hidden">
+          <div style="display:flex;gap:10px;padding:6px 12px;font-size:12px;border-bottom:1px solid #efedea"><span class="m2" style="color:#c2543a">−</span>blog/42 — will unpublish<span class="mut" style="margin-left:auto">v14</span></div>
+          <div style="display:flex;gap:10px;padding:6px 12px;font-size:12px;border-bottom:1px solid #efedea;background:#fdf6f4"><span class="m2" style="color:#c2543a">⚠</span>page/news — loses required ref<span class="tagw" style="margin-left:auto">breaks publish</span></div>
+          <div style="display:flex;gap:10px;padding:6px 12px;font-size:12px;color:#8a877f">+ 21 more · show all</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:auto"><span class="btn2">cancel</span><span class="btn2">edit as runbook</span><span class="btn2">exclude breaking</span><span class="btn2p" style="margin-left:auto">execute 23 →</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f">HISTORY</div>
+      <div class="p" style="display:flex;flex-direction:column;gap:1px;padding:5px">
+        <div class="rowi" style="font-size:11.5px;padding:3px 8px"><span class="tag" style="background:#e6f4ec;color:#2a9d5b">✓</span>env diff master↔staging<span class="btn2" style="margin-left:auto;padding:1px 8px;font-size:11px">⟳</span></div>
+        <div class="rowi" style="font-size:11.5px;padding:3px 8px"><span class="tag" style="background:#e6f4ec;color:#2a9d5b">✓</span>webhook retry ×14<span class="btn2" style="margin-left:auto;padding:1px 8px;font-size:11px">⟳</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="hand" style="max-width:1120px">✎ a fixed mental model: left = what the space IS (live, read-only), right = what you’re DOING. The two talk — a dry-run on the right highlights its blast radius in the left graph before you commit. “act →” on any triage row pre-fills the composer</div>
+</div>
+
+<!-- ============ 3c STAGE + DOCK ============ -->
+<div class="dv-opt" id="3c">
+<div class="dv-olabel"><a class="dv-oid" href="#3c">3c</a>Stage + dock — zero persistent nav; one full-bleed view, live things dock at the bottom</div>
+<div class="dv-card w2" style="width:1140px">
+<div style="display:flex;flex-direction:column;height:620px;background:#f6f5f2">
+  <div style="display:flex;align-items:center;gap:12px;padding:7px 14px">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px"><span style="width:18px;height:18px;border-radius:5px;background:#232220;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px">S</span>Strata</div>
+    <span class="tag">acme-web ▾</span>
+    <div style="margin:0 auto;display:flex;gap:4px;background:#efedea;padding:3px;border-radius:8px">
+      <span style="padding:2px 12px;font-size:12px;color:#8a877f">Overview</span>
+      <span style="padding:2px 12px;font-size:12px;color:#8a877f">Graph</span>
+      <span style="padding:2px 12px;font-size:12px;background:#fff;border-radius:6px;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06)">Environments</span>
+      <span style="padding:2px 12px;font-size:12px;color:#8a877f">Webhooks</span>
+      <span style="padding:2px 12px;font-size:12px;color:#8a877f">Runbooks</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px"><span style="color:#2a9d5b;font-size:11px" class="m2">● 142ms</span><span class="kbd">⌘K</span></div>
+  </div>
+  <!-- stage: env diff view -->
+  <div style="flex:1;display:flex;flex-direction:column;gap:12px;padding:10px 22px;min-height:0" data-screen-label="stage — env diff">
+    <div style="display:flex;align-items:center;gap:12px"><span style="font-size:16px;font-weight:600">master ↔ staging</span><span class="tagw">4 types · 1 breaking</span><span class="mut" style="font-size:12px">last sync 12d ago</span><span class="btn2" style="margin-left:auto">export migration script</span><span class="btn2p">plan sync…</span></div>
+    <div class="p" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+      <div style="display:flex;gap:10px;padding:8px 14px;font-size:11px;font-weight:600;letter-spacing:.05em;color:#8a877f;border-bottom:1px solid #efedea"><span style="width:180px">ITEM</span><span style="flex:1">CHANGE</span><span style="width:110px">IMPACT</span><span style="width:80px"></span></div>
+      <div style="display:flex;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid #efedea;font-size:12.5px"><span class="m2" style="width:180px;font-size:12px">▤ page</span><span style="flex:1"><span class="m2" style="color:#2a9d5b">+</span> field seoTitle <span class="mut">(Symbol, optional)</span></span><span style="width:110px"><span class="tag">safe</span></span><span style="width:80px;text-align:right"><span class="btn2" style="padding:1px 8px;font-size:11px">apply</span></span></div>
+      <div style="display:flex;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid #efedea;font-size:12.5px;background:#fdf6f4"><span class="m2" style="width:180px;font-size:12px">▤ blogPost</span><span style="flex:1"><span class="m2" style="color:#c2543a">−</span> field legacySlug removed <span class="mut">· 412 entries carry data</span></span><span style="width:110px"><span class="tagw">breaking</span></span><span style="width:80px;text-align:right"><span class="btn2" style="padding:1px 8px;font-size:11px">review…</span></span></div>
+      <div style="display:flex;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid #efedea;font-size:12.5px"><span class="m2" style="width:180px;font-size:12px">◇ locale de-DE</span><span style="flex:1"><span class="m2" style="color:#2a9d5b">+</span> added, fallback en-US</span><span style="width:110px"><span class="tag">safe</span></span><span style="width:80px;text-align:right"><span class="btn2" style="padding:1px 8px;font-size:11px">apply</span></span></div>
+      <div style="display:flex;gap:10px;align-items:center;padding:9px 14px;font-size:12.5px"><span class="m2" style="width:180px;font-size:12px">⚡ deploy-hook</span><span style="flex:1"><span class="m2" style="color:#e7b75f">~</span> filter changed <span class="mut">· fires on 2 more events</span></span><span style="width:110px"><span class="tag">review</span></span><span style="width:80px;text-align:right"><span class="btn2" style="padding:1px 8px;font-size:11px">diff</span></span></div>
+    </div>
+  </div>
+  <!-- dock -->
+  <div style="display:flex;gap:10px;padding:10px 22px 14px;align-items:stretch" data-screen-label="dock">
+    <div class="p" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-color:#2a78d6"><span class="tagb">running</span><div style="display:flex;flex-direction:column;gap:3px"><span class="m2" style="font-size:11.5px">bulk unpublish</span><div style="width:110px;height:4px;background:#efedea;border-radius:99px"><div style="width:60%;height:100%;background:#2a78d6;border-radius:99px"></div></div></div><span class="mut">⌃1</span></div>
+    <div class="p" style="display:flex;align-items:center;gap:10px;padding:8px 12px"><span class="tag">pinned</span><span class="m2" style="font-size:11.5px">23 entries · old-logo query</span><span class="mut">⌃2</span></div>
+    <div class="p" style="display:flex;align-items:center;gap:10px;padding:8px 12px"><span class="tag">console</span><span class="m2" style="font-size:11.5px;color:#8a877f">session 8f2 ▸</span><span class="mut">⌃3</span></div>
+    <div class="p" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-style:dashed"><span style="color:#2a78d6">✦</span><span class="m2" style="font-size:11.5px">agent draft: safe migration</span><span class="mut">⌃4</span></div>
+    <div style="margin-left:auto;display:flex;align-items:center"><span class="mut" style="font-size:11px">↩ undo window 9:41</span></div>
+  </div>
+</div>
+</div>
+<div class="hand" style="max-width:1120px">✎ maximum canvas, minimum chrome: views switch via the segmented control or ⌘K; anything alive (jobs, sessions, pins, agent drafts) becomes a dock card — click or ⌃n expands it as an overlay atop the stage. Console exists but is just another dock card</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: “<a class="dv-oid" href="#3a">3a</a>’s docked bar on <a class="dv-oid" href="#3c">3c</a>’s stage+dock” · “show Overview and Runbooks in the chosen shell” · “design the entry sidebar + dialog at this fidelity”</p>
+</section>
+
+<section class="dv-turn" id="t2">
+<div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Mid-fi workbench — VS Code-style shell, quick-pick palette, triage overview (evolves <a class="dv-oid" href="#1d">1d</a> + <a class="dv-oid" href="#1a">1a</a>)</span></div>
+<div class="dv-opts">
+
+<!-- ============ 2a WORKBENCH ============ -->
+<div class="dv-opt" id="2a">
+<div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>The Workbench — activity bar, side panel, tabbed canvas, bottom panel, status bar</div>
+<div class="dv-card w2" style="width:1140px">
+<div style="display:flex;flex-direction:column;height:660px;background:#f6f5f2">
+  <!-- title bar -->
+  <div style="display:flex;align-items:center;gap:12px;padding:6px 12px;background:#fff;border-bottom:1px solid #e3e1dc">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px"><span style="width:18px;height:18px;border-radius:5px;background:#232220;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px">S</span>Strata</div>
+    <div style="flex:1;display:flex;justify-content:center"><div style="display:flex;align-items:center;gap:10px;width:480px;padding:4px 12px;background:#f1efea;border:1px solid #e3e1dc;border-radius:7px;color:#8a877f;font-size:12.5px"><span>⌕</span>Search entries, run commands, jump anywhere<span class="kbd" style="margin-left:auto">⌘K</span></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><span class="tag">acme-web</span><span class="tag">master ▾</span><span style="width:22px;height:22px;border-radius:50%;background:#d5d3cd"></span></div>
+  </div>
+  <!-- body -->
+  <div style="display:flex;flex:1;min-height:0">
+    <!-- activity bar -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 7px;background:#fff;border-right:1px solid #e3e1dc" data-screen-label="activity bar">
+      <div class="aic" title="Overview">⌂</div>
+      <div class="aic aic-on" title="Graph">◉</div>
+      <div class="aic" title="Console">❯</div>
+      <div class="aic" title="Runbooks">▤</div>
+      <div class="aic" title="Webhooks">⚡<span style="position:absolute;top:-2px;right:-2px;background:#c2543a;color:#fff;font-size:8.5px;border-radius:99px;padding:0 4px">2</span></div>
+      <div class="aic" title="Agent">✦</div>
+      <div class="aic" style="margin-top:auto" title="Settings">⚙</div>
+    </div>
+    <!-- side panel -->
+    <div style="width:250px;display:flex;flex-direction:column;gap:2px;background:#fbfaf8;border-right:1px solid #e3e1dc;padding:10px" data-screen-label="side panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f;padding:0 4px 8px">GRAPH<span class="mut" style="font-weight:400">⋯</span></div>
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:#fff;border:1px solid #e3e1dc;border-radius:6px;color:#8a877f;font-size:12px;margin-bottom:8px">⌕ filter nodes…</div>
+      <div class="rowi" style="background:#e7f0fc;color:#2a78d6;font-weight:500">◎ Focus: hero-banner</div>
+      <div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f;padding:12px 4px 4px">CONTENT TYPES</div>
+      <div class="rowi">▸ page<span class="mut" style="margin-left:auto">38</span></div>
+      <div class="rowi">▸ blogPost<span class="mut" style="margin-left:auto">412</span></div>
+      <div class="rowi">▸ hero<span class="mut" style="margin-left:auto">9</span></div>
+      <div class="rowi">▸ navigation<span class="mut" style="margin-left:auto">3</span></div>
+      <div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f;padding:12px 4px 4px">SAVED VIEWS</div>
+      <div class="rowi">◇ orphaned entries<span class="tagw" style="margin-left:auto">17</span></div>
+      <div class="rowi">◇ circular refs<span class="mut" style="margin-left:auto">2</span></div>
+      <div class="rowi">◇ unused assets<span class="mut" style="margin-left:auto">64</span></div>
+    </div>
+    <!-- main column -->
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <!-- tabs -->
+      <div style="display:flex;align-items:flex-end;gap:2px;padding:6px 10px 0;background:#f1efea;border-bottom:1px solid #e3e1dc">
+        <div style="display:flex;align-items:center;gap:8px;padding:5px 12px;background:#f6f5f2;border:1px solid #e3e1dc;border-bottom:none;border-radius:7px 7px 0 0;font-size:12px;font-weight:500">◉ Graph — hero-banner<span class="mut">✕</span></div>
+        <div style="display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:12px;color:#8a877f">❯ Console</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:12px;color:#8a877f">⇄ Diff: master ↔ staging<span class="tagw">1 breaking</span></div>
+      </div>
+      <!-- graph canvas -->
+      <div style="flex:1;position:relative;background:radial-gradient(circle,#dedcd6 1px,transparent 1px) 0 0/18px 18px,#f6f5f2;min-height:0" data-screen-label="graph canvas">
+        <div style="position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:3"><span class="btn2">⤢ fit</span><span class="btn2">filter ▾</span><span class="btn2">depth: 2 ▾</span><span class="btn2">show orphans</span></div>
+        <div class="edge" style="left:150px;top:78px;width:160px;transform:rotate(23deg)"></div>
+        <div class="edge" style="left:368px;top:130px;width:118px;transform:rotate(-31deg)"></div>
+        <div class="edge" style="left:368px;top:150px;width:130px;transform:rotate(21deg)"></div>
+        <div class="edge" style="left:150px;top:228px;width:150px;transform:rotate(-33deg)"></div>
+        <div class="edge" style="left:305px;top:165px;width:78px;transform:rotate(76deg)"></div>
+        <div class="gnode" style="left:48px;top:58px">▤ page/home</div>
+        <div class="gnode" style="left:60px;top:218px">▤ nav/main</div>
+        <div class="gnode" style="left:258px;top:118px;border-color:#2a78d6;box-shadow:0 0 0 3px #e7f0fc"><span style="color:#2a78d6;font-weight:500">◎ hero-banner</span><div style="font-size:9.5px;color:#8a877f;font-family:'IBM Plex Sans',sans-serif">4 in · 2 out · published v14</div></div>
+        <div class="gnode" style="left:480px;top:52px">🖼 asset/bg.png</div>
+        <div class="gnode" style="left:492px;top:178px">▤ blogPost ×6 ⊕</div>
+        <div class="gnode" style="left:262px;top:232px">◇ brand-theme</div>
+        <div style="position:absolute;bottom:10px;left:10px;display:flex;gap:6px;z-index:3"><span class="tag">1,204 nodes indexed</span><span class="tagb">right-click node → run command on selection</span></div>
+      </div>
+      <!-- bottom panel -->
+      <div style="height:150px;display:flex;flex-direction:column;background:#fff;border-top:1px solid #e3e1dc" data-screen-label="bottom panel">
+        <div style="display:flex;gap:18px;padding:6px 14px;font-size:11.5px;font-weight:500;border-bottom:1px solid #efedea"><span style="color:#232220;border-bottom:2px solid #2a78d6;padding-bottom:4px;margin-bottom:-7px">JOBS <span class="tag">3</span></span><span class="mut">OUTPUT</span><span class="mut">PROBLEMS <span class="tagw">3</span></span><span class="mut">TERMINAL</span><span class="mut" style="margin-left:auto">⌃` · ⌄</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px;padding:6px 10px;overflow:hidden">
+          <div class="rowi"><span class="tagb">running</span><span class="m2" style="font-size:11.5px">bulk unpublish — old-logo refs</span><div style="width:180px;height:5px;background:#efedea;border-radius:99px;margin-left:auto"><div style="width:60%;height:100%;background:#2a78d6;border-radius:99px"></div></div><span class="mut m2" style="font-size:11px">14/23</span><span class="btn2" style="padding:1px 8px;font-size:11px">abort</span></div>
+          <div class="rowi"><span class="tag">queued</span><span class="m2" style="font-size:11.5px">webhook retry — deploy-hook ×14</span><span class="mut m2" style="font-size:11px;margin-left:auto">starts on prev finish</span></div>
+          <div class="rowi"><span class="tag" style="background:#e6f4ec;color:#2a9d5b">done</span><span class="m2" style="font-size:11.5px">env diff master↔staging</span><span class="btn2" style="padding:1px 8px;font-size:11px;margin-left:auto">open result ↗</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- inspector -->
+    <div style="width:240px;display:flex;flex-direction:column;gap:8px;background:#fbfaf8;border-left:1px solid #e3e1dc;padding:12px" data-screen-label="inspector">
+      <div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f">INSPECTOR</div>
+      <div class="p" style="padding:10px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px">◎ hero-banner</div>
+        <div style="display:flex;gap:6px"><span class="tag">hero</span><span class="tag" style="background:#e6f4ec;color:#2a9d5b">published</span><span class="tag">v14</span></div>
+        <div class="mut" style="font-size:11.5px">edited 2h ago by jt · en-US +2 locales</div>
+      </div>
+      <div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f;margin-top:4px">REFERENCED BY · 4</div>
+      <div class="rowi" style="padding:4px 6px">▤ page/home<span class="mut" style="margin-left:auto">field: hero</span></div>
+      <div class="rowi" style="padding:4px 6px">▤ page/news<span class="mut" style="margin-left:auto">field: hero</span></div>
+      <div class="rowi" style="padding:4px 6px;color:#8a877f">+ 2 more…</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:auto">
+        <span class="btn2" style="text-align:center">open in Contentful ↗</span>
+        <span class="btn2" style="text-align:center">unlink everywhere…</span>
+        <span class="btn2p" style="text-align:center">run command on node ▾</span>
+      </div>
+    </div>
+  </div>
+  <!-- status bar -->
+  <div class="sb"><span style="color:#2a9d5b">● API 142ms</span><span>master</span><span>session 8f2</span><span style="color:#2a78d6">↩ undo window 9:41</span><span style="margin-left:auto">dry-run first: ON</span><span>⚡ 2 failing</span></div>
+</div>
+</div>
+<div class="hand" style="max-width:1120px">✎ one shell, many views: Overview / Graph / Console / Runbooks / Webhooks / Agent are activity-bar views, not dashboard panels. Console is demoted to a tab + TERMINAL panel — power is in the palette and structured views. Long jobs live in JOBS with progress, not in a terminal scrollback</div>
+</div>
+
+<!-- ============ 2b PALETTE ============ -->
+<div class="dv-opt" id="2b">
+<div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a>Command palette — VS Code quick-pick: prefix modes, inline params, agent handoff</div>
+<div class="dv-card w2" style="width:1140px">
+<div style="display:flex;padding:16px;gap:16px;background:#faf9f6">
+  <!-- main palette state over dimmed workbench -->
+  <div style="flex:1;position:relative;height:480px;border:1px solid #e3e1dc;border-radius:8px;overflow:hidden;background:#f6f5f2" data-screen-label="palette open">
+    <!-- dimmed workbench ghost -->
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column">
+      <div style="height:34px;background:#fff;border-bottom:1px solid #e3e1dc"></div>
+      <div style="display:flex;flex:1"><div style="width:44px;background:#fff;border-right:1px solid #e3e1dc"></div><div style="width:200px;background:#fbfaf8;border-right:1px solid #e3e1dc"></div><div style="flex:1"></div><div style="width:180px;background:#fbfaf8;border-left:1px solid #e3e1dc"></div></div>
+      <div style="height:22px;background:#f1efea;border-top:1px solid #e3e1dc"></div>
+    </div>
+    <div style="position:absolute;inset:0;background:rgba(35,34,32,.28)"></div>
+    <!-- quick pick -->
+    <div style="position:absolute;top:42px;left:50%;transform:translateX(-50%);width:580px;background:#fff;border:1px solid #d5d3cd;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.24);display:flex;flex-direction:column;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #efedea"><span class="m2" style="color:#2a78d6;font-weight:500">&gt;</span><span class="m2" style="font-size:13px">unpublish entries linked to old-logo<span style="border-left:1.5px solid #232220;margin-left:1px"></span></span><span class="tag" style="margin-left:auto">command mode</span></div>
+      <div style="display:flex;flex-direction:column;padding:6px">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:#e7f0fc;border-radius:7px">
+          <span style="color:#2a78d6">⬡</span>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500">Bulk unpublish <span class="mut" style="font-weight:400">— entries linking to</span> old-logo.svg</div><div class="mut" style="font-size:11.5px">23 matches · CMA batch · snapshot + undo</div></div>
+          <span class="tagw">destructive</span><span class="kbd">⌘↵ dry-run</span><span class="kbd">↵</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><span class="mut">⬡</span><div style="flex:1;font-size:13px">Replace asset references… <span class="mut">old-logo → choose replacement</span></div><span class="kbd">↵</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><span class="mut">⬡</span><div style="flex:1;font-size:13px">Archive asset <span class="m2 mut" style="font-size:11.5px">old-logo.svg</span></div></div>
+        <div style="border-top:1px solid #efedea;margin:4px 10px"></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><span style="color:#2a78d6">✦</span><div style="flex:1;font-size:13px">Ask Agent — <span class="mut">“plan this as a safe migration with rollback”</span></div><span class="kbd">⌘A</span></div>
+      </div>
+      <div style="display:flex;gap:14px;padding:7px 14px;background:#fbfaf8;border-top:1px solid #efedea;font-size:11px;color:#8a877f"><span><span class="m2" style="color:#232220">&gt;</span> commands</span><span><span class="m2" style="color:#232220">@</span> entries</span><span><span class="m2" style="color:#232220">#</span> content types</span><span><span class="m2" style="color:#232220">$</span> environments</span><span><span class="m2" style="color:#232220">!</span> jobs</span><span style="margin-left:auto"><span class="m2" style="color:#232220">?</span> help</span></div>
+    </div>
+  </div>
+  <!-- side states -->
+  <div style="width:360px;display:flex;flex-direction:column;gap:12px">
+    <div class="lbl">STATE 2 — multi-step params (VS Code quick-input)</div>
+    <div class="p" style="border-radius:10px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #efedea"><span class="mut" style="font-size:11px">Bulk unpublish · step 2/3</span><span class="tag" style="margin-left:auto">esc back</span></div>
+      <div style="padding:8px 14px;font-size:12.5px;color:#8a877f">Scope?</div>
+      <div style="display:flex;flex-direction:column;padding:0 6px 6px">
+        <div style="padding:6px 10px;background:#e7f0fc;border-radius:7px;font-size:12.5px">This environment <span class="mut">(master)</span></div>
+        <div style="padding:6px 10px;font-size:12.5px">Only entries I can see <span class="mut">(role-filtered)</span></div>
+        <div style="padding:6px 10px;font-size:12.5px">Custom query… <span class="m2 mut" style="font-size:11px">opens console prefilled</span></div>
+      </div>
+    </div>
+    <div class="lbl">STATE 3 — agent handoff stays in the palette</div>
+    <div class="p" style="border-radius:10px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid #efedea"><span style="color:#2a78d6">✦</span><span style="font-size:12.5px;font-weight:500">Agent plan — safe migration</span><span class="tag" style="margin-left:auto">draft</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px;padding:10px 14px;font-size:12px">
+        <div>1. Snapshot 23 entries <span class="tag">auto</span></div>
+        <div>2. Replace refs old-logo → new-logo <span class="tag">CMA</span></div>
+        <div>3. Re-publish touched entries <span class="tagw">needs approval</span></div>
+        <div style="display:flex;gap:8px;margin-top:4px"><span class="btn2p">open as runbook</span><span class="btn2">discard</span></div>
+      </div>
+    </div>
+    <div class="hand">✎ every result is the same command registry — palette, console, runbooks and agent are 4 front-ends to one set of typed commands</div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ============ 2c OVERVIEW ============ -->
+<div class="dv-opt" id="2c">
+<div class="dv-olabel"><a class="dv-oid" href="#2c">2c</a>Overview view — triage list instead of panel-grid dashboard</div>
+<div class="dv-card w2" style="width:1140px">
+<div style="display:flex;height:560px;background:#f6f5f2">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 7px;background:#fff;border-right:1px solid #e3e1dc">
+    <div class="aic aic-on">⌂</div><div class="aic">◉</div><div class="aic">❯</div><div class="aic">▤</div><div class="aic">⚡<span style="position:absolute;top:-2px;right:-2px;background:#c2543a;color:#fff;font-size:8.5px;border-radius:99px;padding:0 4px">2</span></div><div class="aic">✦</div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:18px 22px;overflow:hidden" data-screen-label="overview">
+    <div style="display:flex;align-items:baseline;gap:12px"><span style="font-size:16px;font-weight:600">Overview</span><span class="mut" style="font-size:12px">acme-web / master · last 24h ▾</span><span class="btn2" style="margin-left:auto">⟳ live</span></div>
+    <div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f">NEEDS ATTENTION · 3</div>
+    <div class="p" style="display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #efedea">
+        <span style="color:#c2543a">⚠</span><div style="flex:1"><div style="font-size:13px;font-weight:500">deploy-hook failing <span class="tagw">500 ×14</span></div><div class="mut" style="font-size:11.5px">first failure 11:02 · payload: entry.publish</div></div>
+        <span class="btn2">view payloads</span><span class="btn2">mute 1h</span><span class="btn2p">retry all</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #efedea">
+        <span style="color:#c2543a">⇄</span><div style="flex:1"><div style="font-size:13px;font-weight:500">staging has drifted from master <span class="tagw">4 types · 1 breaking</span></div><div class="mut" style="font-size:11.5px">last sync 12 days ago</div></div>
+        <span class="btn2">view diff</span><span class="btn2p">plan sync…</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 14px">
+        <span class="mut">◇</span><div style="flex:1"><div style="font-size:13px;font-weight:500">17 orphaned entries <span class="tag">no inbound refs</span></div><div class="mut" style="font-size:11.5px">up 5 since last week</div></div>
+        <span class="btn2">show in graph</span><span class="btn2">bulk archive…</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:14px;flex:1;min-height:0">
+      <div style="flex:1.2;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f">ACTIVITY</div>
+        <div class="p" style="flex:1;display:flex;flex-direction:column;gap:1px;padding:6px;overflow:hidden">
+          <div class="rowi" style="font-size:12px"><span style="width:16px;height:16px;border-radius:50%;background:#d5d3cd"></span><span class="m2" style="font-size:11.5px">entry.publish</span>blog/42<span class="mut" style="margin-left:auto">jt · 12:01</span></div>
+          <div class="rowi" style="font-size:12px"><span style="width:16px;height:16px;border-radius:50%;background:#d5d3cd"></span><span class="m2" style="font-size:11.5px">asset.create</span>hero.png<span class="mut" style="margin-left:auto">api · 11:58</span></div>
+          <div class="rowi" style="font-size:12px"><span style="width:16px;height:16px;border-radius:50%;background:#e7b75f"></span><span class="m2" style="font-size:11.5px">contentType.update</span>page <span class="tagb">migration</span><span class="mut" style="margin-left:auto">ci · 11:52</span></div>
+          <div class="rowi" style="font-size:12px"><span style="width:16px;height:16px;border-radius:50%;background:#d5d3cd"></span><span class="m2" style="font-size:11.5px">entry.unpublish</span>×23 batch<span class="mut" style="margin-left:auto">strata · 11:40</span></div>
+          <div class="rowi mut" style="font-size:11.5px">filter: all users · all types ▾</div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f">RECENT RUNS</div>
+        <div class="p" style="flex:1;display:flex;flex-direction:column;gap:1px;padding:6px">
+          <div class="rowi" style="font-size:12px"><span class="tag" style="background:#e6f4ec;color:#2a9d5b">✓</span>bulk unpublish — old-logo<span class="btn2" style="margin-left:auto;padding:1px 8px;font-size:11px">⟳ re-run</span></div>
+          <div class="rowi" style="font-size:12px"><span class="tag" style="background:#e6f4ec;color:#2a9d5b">✓</span>env diff master↔staging<span class="btn2" style="margin-left:auto;padding:1px 8px;font-size:11px">open</span></div>
+          <div class="rowi" style="font-size:12px"><span class="tagw">✕</span>locale sync — timed out<span class="btn2" style="margin-left:auto;padding:1px 8px;font-size:11px">retry</span></div>
+          <div class="rowi mut" style="font-size:11.5px;margin-top:auto">full history →</div>
+        </div>
+      </div>
+      <div style="flex:.9;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#8a877f">HEALTH</div>
+        <div class="p" style="flex:1;display:flex;flex-direction:column;gap:10px;padding:12px">
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span>CMA p95</span><span class="m2">142ms</span></div>
+          <div class="hatch" style="height:34px;border-radius:5px"></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span>rate limit</span><span class="m2">12%</span></div>
+          <div style="height:6px;background:#efedea;border-radius:99px"><div style="width:12%;height:100%;background:#2a9d5b;border-radius:99px"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span>jobs today</span><span class="m2">7 · 1 running</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="hand" style="max-width:1120px">✎ replaces <a class="dv-oid" href="#1a">1a</a>’s panel grid: top section is a ranked triage queue where every row carries its fix inline; charts are demoted to a slim health column. Empty state = “all clear” + recent runs only</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: “show <a class="dv-oid" href="#2a">2a</a>’s Console and Runbooks views” · “design the entry-sidebar + dialog at this fidelity” · “try a darker theme” · “tighten the palette interaction in <a class="dv-oid" href="#2b">2b</a>”</p>
+</section>
+
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Strata — full-page shell directions, launcher escalation, command flow</span></div>
+
+<div class="subhd">Full-page shell — 5 directions</div>
+<div class="dv-opts">
+
+<!-- ============ 1a MISSION CONTROL ============ -->
+<div class="dv-opt" id="1a">
+<div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Mission Control — observability grid, drill-in, console drawer</div>
+<div class="dv-card" style="width:860px">
+<div class="col" style="padding:14px;gap:10px">
+  <div class="b row" style="padding:6px 12px;justify-content:space-between">
+    <div class="row"><strong style="font-size:15px">STRATA</strong><span class="pill">space: acme-web</span><span class="pill">env: master ▾</span></div>
+    <div class="row"><span class="soft mono" style="padding:2px 14px;font-size:11px;color:#999">⌘K — search, run, jump…</span><span class="dot"></span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+    <div class="b col" style="padding:8px;gap:6px"><div class="panelhd"><span>API HEALTH</span><span style="color:#2a9d5b">● ok</span></div><div class="hatch" style="height:52px"></div><div class="lbl">CMA 142ms · CDA 38ms · rate 12%</div></div>
+    <div class="b col" style="padding:8px;gap:6px"><div class="panelhd"><span>ENVIRONMENTS</span><span>3</span></div>
+      <div class="row" style="font-size:12px"><span class="dot"></span>master<span class="lbl" style="margin-left:auto">—</span></div>
+      <div class="row" style="font-size:12px"><span class="dot" style="background:#c2543a"></span>staging<span class="chip" style="margin-left:auto">drift: 4 types</span></div>
+      <div class="row" style="font-size:12px"><span class="dot" style="background:#bbb"></span>dev-jt<span class="lbl" style="margin-left:auto">stale 12d</span></div></div>
+    <div class="b col" style="padding:8px;gap:6px"><div class="panelhd"><span>WEBHOOKS</span><span style="color:#c2543a">2 failing</span></div>
+      <div class="tl" style="width:80%"></div><div class="tl" style="width:65%"></div><div class="row lbl"><span style="color:#c2543a">✕ deploy-hook — 500 ×14</span></div></div>
+    <div class="b col" style="padding:8px;gap:6px"><div class="panelhd"><span>SCHEDULED JOBS</span><span>7 queued</span></div><div class="tl" style="width:90%"></div><div class="tl" style="width:70%"></div><div class="tl" style="width:55%"></div></div>
+    <div class="b col" style="padding:8px;gap:6px"><div class="panelhd"><span>RECENT CMA ACTIVITY</span><span>live</span></div><div class="lbl">12:01 entry.publish blog/42 — jt</div><div class="lbl">11:58 asset.create hero.png — api</div><div class="lbl">11:52 contentType.update page</div></div>
+    <div class="b col" style="padding:8px;gap:6px"><div class="panelhd"><span>ENTRY GRAPH</span><span>peek</span></div><div class="hatch" style="height:64px;position:relative"><span class="node" style="top:8px;left:10px">page/home</span><span class="node" style="top:34px;left:110px">hero</span><span class="node" style="top:12px;left:200px">asset ×3</span></div></div>
+  </div>
+  <div class="dark row" style="padding:6px 12px;justify-content:space-between"><span class="mono" style="font-size:12px">&gt;_ console — collapsed</span><span class="mono" style="font-size:11px;color:#999">⌃` to expand · 2 sessions</span></div>
+  <div class="hand">✎ every panel drills into a full-screen detail view with commands scoped to it (e.g. webhooks → retry all, diff payloads)</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 1b CONSOLE-FIRST ============ -->
+<div class="dv-opt" id="1b">
+<div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Console-first — terminal is the canvas, context rail on the right</div>
+<div class="dv-card" style="width:860px">
+<div class="col" style="padding:14px;gap:10px">
+  <div class="row" style="justify-content:space-between">
+    <div class="row"><strong style="font-size:15px">STRATA</strong><span class="pill">acme-web / master ▾</span></div>
+    <div class="row"><span class="pill" style="border-color:#222;background:#222;color:#fff">session: default</span><span class="pill">migration-q3</span><span class="pill">+ new</span></div>
+  </div>
+  <div class="row" style="align-items:stretch;gap:10px">
+    <div class="dark col" style="flex:1;padding:12px;gap:8px;min-height:330px;font-size:12.5px" data-screen-label="console">
+      <div class="mono" style="color:#8dc891">$ strata entries query --type blogPost --linksTo asset:old-logo</div>
+      <div class="soft col" style="background:#fff;color:#222;padding:8px;gap:5px;border-radius:6px">
+        <div class="panelhd"><span>RESULT · 23 ENTRIES</span><span class="lbl">📌 pin · ↗ open as panel</span></div>
+        <div class="tl" style="width:88%"></div><div class="tl" style="width:76%"></div><div class="tl" style="width:81%"></div>
+        <div class="row"><span class="btn">bulk unpublish…</span><span class="btn">export json</span><span class="btn">show in graph</span></div>
+      </div>
+      <div class="mono" style="color:#8dc891">$ strata env diff master staging</div>
+      <div class="soft" style="background:#fff;padding:8px;border-radius:6px"><div class="lbl">Δ 4 content types · 2 locales · <span style="color:#c2543a">1 breaking</span></div></div>
+      <div class="mono" style="color:#ddd">$ strata web<span style="background:#555">hooks retry --failed</span> <span style="color:#777">← ghost autocomplete</span></div>
+    </div>
+    <div class="col" style="width:230px;gap:10px">
+      <div class="b col" style="padding:8px;gap:6px"><div class="panelhd"><span>CONTEXT</span></div><span class="chip">entry: blog/42</span><div class="lbl">set by last command; all commands inherit scope</div></div>
+      <div class="b col" style="padding:8px;gap:6px"><div class="panelhd"><span>MINI GRAPH</span></div><div class="hatch" style="height:70px"></div></div>
+      <div class="b col" style="padding:8px;gap:6px"><div class="panelhd"><span>ENV STATUS</span></div><div class="tl" style="width:80%"></div><div class="tl" style="width:60%"></div></div>
+      <div class="dash col" style="padding:8px;gap:4px"><div class="lbl">pinned result cards land here</div></div>
+    </div>
+  </div>
+  <div class="row" style="justify-content:space-between"><span class="lbl">history ↑↓ · ⌘K palette still available · tab = autocomplete from CMA schema</span></div>
+  <div class="hand">✎ output is structured cards, not text — every card carries its own follow-up actions and can be pinned to the rail</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 1c PALETTE-AS-SHELL ============ -->
+<div class="dv-opt" id="1c">
+<div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>⌘K-as-shell — palette drives everything, runs accumulate on a board</div>
+<div class="dv-card" style="width:860px">
+<div class="col" style="padding:14px;gap:10px;background:#e9e7e1">
+  <div class="row" style="justify-content:space-between"><strong style="font-size:15px">STRATA</strong><span class="lbl">acme-web / master</span></div>
+  <div class="b col" style="width:520px;align-self:center;padding:10px;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.15)" data-screen-label="palette">
+    <div class="soft mono" style="padding:6px 10px;font-size:13px">unpublish entries linked to old-logo|</div>
+    <div class="lbl" style="letter-spacing:.06em">COMMANDS</div>
+    <div class="row" style="background:#eef4fc;border-radius:4px;padding:4px 8px;font-size:13px"><span>▸ Bulk unpublish — 23 matches</span><span class="lbl" style="margin-left:auto">dry-run first ↵</span></div>
+    <div class="row" style="padding:4px 8px;font-size:13px"><span>▸ Replace asset references…</span></div>
+    <div class="lbl" style="letter-spacing:.06em">AGENT</div>
+    <div class="row" style="padding:4px 8px;font-size:13px"><span>✦ “Plan this as a safe migration” → agent drafts steps</span></div>
+    <div class="lbl" style="letter-spacing:.06em">ENTRIES · ENVIRONMENTS · DOCS</div>
+    <div class="tl" style="width:60%"></div>
+    <div class="row lbl" style="justify-content:space-between;border-top:1.5px solid #ddd;padding-top:6px"><span>↵ run · ⌘↵ dry-run · ⇥ scope</span><span>esc</span></div>
+  </div>
+  <div class="row" style="gap:10px;align-items:flex-start">
+    <div class="b col" style="flex:1;padding:8px;gap:5px"><div class="panelhd"><span>RUN · 11:58</span><span>✓</span></div><div class="lbl">env diff master↔staging</div><div class="tl" style="width:75%"></div></div>
+    <div class="b col" style="flex:1;padding:8px;gap:5px"><div class="panelhd"><span>RUN · 12:01</span><span style="color:#c2543a">dry</span></div><div class="lbl">bulk unpublish — 23 affected</div><div class="row"><span class="btnp">execute</span><span class="btn">discard</span></div></div>
+    <div class="dash col" style="flex:1;padding:8px;min-height:64px"><div class="lbl">next run lands here — board is the session history</div></div>
+  </div>
+  <div class="hand">✎ no fixed layout at all: the workspace is a board of result cards; drag to arrange, pin panels (graph, health) as persistent cards</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 1d IDE ============ -->
+<div class="dv-opt" id="1d">
+<div class="dv-olabel"><a class="dv-oid" href="#1d">1d</a>IDE-style — space explorer tree, tabbed canvas, output panel, inspector</div>
+<div class="dv-card" style="width:860px">
+<div class="col" style="padding:14px;gap:10px">
+  <div class="row" style="justify-content:space-between"><div class="row"><strong style="font-size:15px">STRATA</strong><span class="pill">acme-web / master ▾</span></div><span class="soft mono" style="padding:2px 14px;font-size:11px;color:#999">⌘K</span></div>
+  <div class="row" style="align-items:stretch;gap:10px">
+    <div class="b col" style="width:170px;padding:8px;gap:4px;font-size:12.5px" data-screen-label="explorer">
+      <div class="panelhd"><span>SPACE</span></div>
+      <div>▾ content types <span class="lbl">14</span></div>
+      <div style="padding-left:12px;color:#555">page · blogPost · hero…</div>
+      <div>▾ environments <span class="lbl">3</span></div>
+      <div>▸ webhooks <span class="lbl" style="color:#c2543a">2!</span></div>
+      <div>▸ apps &amp; extensions</div>
+      <div>▸ api keys</div>
+      <div>▾ scripts <span class="lbl">my runbooks</span></div>
+      <div style="padding-left:12px;color:#555">cleanup.js · sync-locales</div>
+    </div>
+    <div class="col" style="flex:1;gap:0">
+      <div class="row" style="gap:0">
+        <span class="b" style="border-bottom:none;border-radius:4px 4px 0 0;padding:3px 12px;font-size:12px;background:#f5f3ee">Graph</span>
+        <span class="soft" style="border-bottom:none;border-radius:4px 4px 0 0;padding:3px 12px;font-size:12px;color:#999">Console</span>
+        <span class="soft" style="border-bottom:none;border-radius:4px 4px 0 0;padding:3px 12px;font-size:12px;color:#999">entry: hero-banner ✕</span>
+      </div>
+      <div class="hatch" style="height:200px;position:relative;border-radius:0 4px 4px 4px" data-screen-label="graph canvas">
+        <span class="node" style="top:20px;left:30px">page/home</span>
+        <span class="node" style="top:80px;left:150px;border-color:#2a78d6;color:#2a78d6">hero-banner</span>
+        <span class="node" style="top:40px;left:300px">asset/bg.png</span>
+        <span class="node" style="top:130px;left:300px">blogPost ×6</span>
+        <span class="node" style="top:150px;left:60px">nav/main</span>
+        <span class="lbl" style="position:absolute;bottom:6px;right:8px">NX-style: filter · focus · orphans · cycles</span>
+      </div>
+      <div class="b col" style="margin-top:8px;padding:6px 8px;gap:4px">
+        <div class="row" style="font-size:11.5px;gap:14px"><strong class="mono">OUTPUT</strong><span class="lbl">JOBS 7</span><span class="lbl" style="color:#c2543a">PROBLEMS 3</span></div>
+        <div class="lbl">✓ graph indexed 1,204 entries in 2.1s</div><div class="lbl">⟳ webhook retry queue running…</div>
+      </div>
+    </div>
+    <div class="b col" style="width:180px;padding:8px;gap:6px" data-screen-label="inspector">
+      <div class="panelhd"><span>INSPECTOR</span></div>
+      <span class="chip">hero-banner</span>
+      <div class="lbl">type: hero · refs in: 4 · refs out: 2 · v14 · published</div>
+      <div class="tl" style="width:85%"></div><div class="tl" style="width:70%"></div>
+      <div class="col" style="gap:4px"><span class="btn">open in Contentful ↗</span><span class="btn">unlink everywhere…</span><span class="btn">run command on node ▾</span></div>
+    </div>
+  </div>
+  <div class="hand">✎ familiar to devs; tree = whole space as a filesystem. Selection anywhere updates inspector; commands can target tree selection</div>
+</div>
+</div>
+</div>
+
+<!-- ============ 1e RUNBOOK ============ -->
+<div class="dv-opt" id="1e">
+<div class="dv-olabel"><a class="dv-oid" href="#1e">1e</a>Runbook notebook (novel) — commands as re-runnable cells, observability as live cells</div>
+<div class="dv-card" style="width:860px">
+<div class="col" style="padding:14px;gap:10px">
+  <div class="row" style="justify-content:space-between">
+    <div class="row"><strong style="font-size:15px">STRATA</strong><span class="pill">runbook: q3-brand-migration ▾</span></div>
+    <div class="row"><span class="btn">☑ dry-run mode</span><span class="btnp">▶ run all</span><span class="btn">schedule ▾</span><span class="btn">share</span></div>
+  </div>
+  <div class="row" style="align-items:flex-start;gap:6px">
+    <div class="col" style="width:26px;gap:10px;align-items:center;padding-top:10px"><span class="lbl">1</span><span class="lbl" style="margin-top:52px">2</span><span class="lbl" style="margin-top:70px">3</span></div>
+    <div class="col" style="flex:1;gap:10px">
+      <div class="b col" style="padding:8px;gap:6px"><div class="panelhd"><span>◇ MARKDOWN CELL</span></div><div style="font-size:13px">Step 1 — find everything still using the old logo asset</div></div>
+      <div class="b col" style="padding:8px;gap:6px;border-left:4px solid #2a9d5b">
+        <div class="panelhd"><span>▶ COMMAND CELL · ✓ ran 12:01</span><span class="lbl">⟳ re-run</span></div>
+        <div class="dark mono" style="padding:6px 8px;font-size:12px">strata entries query --linksTo asset:old-logo</div>
+        <div class="soft" style="padding:6px 8px"><div class="lbl">→ 23 entries · <span style="color:#2a78d6">$result1</span> (usable by later cells)</div></div>
+      </div>
+      <div class="b col" style="padding:8px;gap:6px;border-left:4px solid #ccc">
+        <div class="panelhd"><span>▶ COMMAND CELL · pending</span></div>
+        <div class="dark mono" style="padding:6px 8px;font-size:12px">strata bulk unpublish $result1 --confirm</div>
+      </div>
+      <div class="b col" style="padding:8px;gap:6px;border-left:4px solid #2a78d6">
+        <div class="panelhd"><span>📊 LIVE CELL — WEBHOOK FAILURES</span><span class="lbl">auto-refresh 30s</span></div>
+        <div class="hatch" style="height:40px"></div>
+      </div>
+      <div class="dash row" style="padding:6px;justify-content:center"><span class="lbl">+ command · + agent step · + live panel · + markdown</span></div>
+    </div>
+  </div>
+  <div class="hand">✎ bulk/scripted work becomes a saved, shareable, schedulable artifact — agents can draft a whole runbook for review before anything executes</div>
+</div>
+</div>
+</div>
+
+</div>
+
+<div class="subhd">Flow — launcher escalation: entry sidebar → dialog → full page</div>
+<div class="dv-opts">
+<div class="dv-opt" id="1f">
+<div class="dv-olabel"><a class="dv-oid" href="#1f">1f</a>Escalation storyboard — same session travels across all three surfaces</div>
+<div class="dv-card" style="width:1180px;background:#faf9f6">
+<div class="row" style="padding:16px;align-items:stretch;gap:0">
+  <div class="col" style="width:330px;gap:8px" data-screen-label="frame 1 sidebar">
+    <div class="lbl">FRAME 1 — Contentful entry editor, Strata sidebar widget</div>
+    <div class="soft row" style="flex:1;padding:8px;gap:8px;align-items:stretch">
+      <div class="col" style="flex:1;gap:6px"><div class="tl" style="width:60%;height:10px"></div><div class="tl" style="width:90%"></div><div class="tl" style="width:85%"></div><div class="hatch" style="height:60px"></div><div class="tl" style="width:70%"></div><div class="lbl">entry fields (native GUI)</div></div>
+      <div class="b col" style="width:120px;padding:6px;gap:6px">
+        <div class="panelhd"><span>STRATA</span></div>
+        <div class="lbl">refs in: 4<br>refs out: 12<br>webhooks on publish: 3</div>
+        <div class="btn" style="font-size:11px">quick cmd ▾</div>
+        <div class="btnp" style="font-size:11px;text-align:center">open Strata ⤢</div>
+      </div>
+    </div>
+    <div class="hand">✎ glanceable stats + one-tap escalation; quick cmds run inline without leaving the entry</div>
+  </div>
+  <span class="flowarrow">→</span>
+  <div class="col" style="width:380px;gap:8px" data-screen-label="frame 2 dialog">
+    <div class="lbl">FRAME 2 — dialog overlay: full command center, entry pre-scoped</div>
+    <div class="soft" style="flex:1;padding:8px;background:#d8d6d0">
+      <div class="b col" style="margin:10px;padding:8px;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.2)">
+        <div class="row" style="justify-content:space-between"><div class="row"><strong style="font-size:13px">STRATA</strong><span class="chip">scope: entry blog/42 ✕</span></div><div class="row"><span class="lbl">open full page ⤢</span><span class="lbl">✕</span></div></div>
+        <div class="row" style="gap:8px;align-items:stretch">
+          <div class="hatch" style="flex:1;height:90px;position:relative"><span class="node" style="top:30px;left:40px;border-color:#2a78d6;color:#2a78d6">blog/42</span><span class="node" style="top:10px;left:130px">page/news</span><span class="node" style="top:58px;left:130px">asset ×2</span></div>
+          <div class="col" style="width:110px;gap:4px"><div class="lbl">panels: health · env · hooks</div><div class="tl"></div><div class="tl" style="width:70%"></div></div>
+        </div>
+        <div class="dark mono" style="padding:4px 8px;font-size:11px">&gt; commands here inherit entry scope_</div>
+      </div>
+    </div>
+    <div class="hand">✎ it’s the whole command center, not a mini version — entry is just the pre-selected scope chip, removable</div>
+  </div>
+  <span class="flowarrow">→</span>
+  <div class="col" style="width:330px;gap:8px" data-screen-label="frame 3 full page">
+    <div class="lbl">FRAME 3 — full-page app, session carried over</div>
+    <div class="b col" style="flex:1;padding:8px;gap:6px">
+      <div class="row" style="justify-content:space-between"><strong style="font-size:13px">STRATA</strong><span class="chip">scope: entry blog/42 ✕</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div class="soft" style="height:44px"></div><div class="hatch" style="height:44px"></div><div class="soft" style="height:44px"></div><div class="soft" style="height:44px"></div></div>
+      <div class="dark mono" style="padding:4px 8px;font-size:11px">&gt; history + session id identical to dialog_</div>
+      <div class="lbl">deep-linkable: /strata?scope=entry:blog42&amp;session=8f2</div>
+    </div>
+    <div class="hand">✎ escalate ⤢ from the dialog re-opens the exact same state full-page; nothing re-typed</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="subhd">Flow — run a destructive command end-to-end</div>
+<div class="dv-opts">
+<div class="dv-opt" id="1g">
+<div class="dv-olabel"><a class="dv-oid" href="#1g">1g</a>Command storyboard — intent → dry-run → execute → undo window</div>
+<div class="dv-card" style="width:1180px;background:#faf9f6">
+<div class="row" style="padding:16px;align-items:stretch;gap:0">
+  <div class="col" style="width:260px;gap:8px" data-screen-label="frame 1 intent">
+    <div class="lbl">FRAME 1 — intent (⌘K or console)</div>
+    <div class="b col" style="flex:1;padding:8px;gap:6px">
+      <div class="soft mono" style="padding:4px 8px;font-size:12px">unpublish everything using old-logo|</div>
+      <div class="row" style="background:#eef4fc;border-radius:4px;padding:3px 8px;font-size:12px">▸ Bulk unpublish (23)</div>
+      <div class="row" style="padding:3px 8px;font-size:12px">✦ agent: “plan safe migration”</div>
+      <div class="lbl">natural language or exact CLI — both hit same command registry</div>
+    </div>
+  </div>
+  <span class="flowarrow">→</span>
+  <div class="col" style="width:280px;gap:8px" data-screen-label="frame 2 dry run">
+    <div class="lbl">FRAME 2 — dry-run preview (always first)</div>
+    <div class="b col" style="flex:1;padding:8px;gap:6px">
+      <div class="panelhd"><span>DRY RUN · 23 AFFECTED</span><span style="color:#c2543a">destructive</span></div>
+      <div class="lbl">− blog/42 will unpublish<br>− page/news loses 1 ref <span style="color:#c2543a">⚠ breaks link</span><br>− …21 more</div>
+      <div class="row"><span class="btn">export plan</span><span class="btn">edit as runbook</span></div>
+      <div class="row"><span class="btn">cancel</span><span class="btnp">execute →</span></div>
+    </div>
+    <div class="callout">✎ no destructive command ever runs without a diff-style preview</div>
+  </div>
+  <span class="flowarrow">→</span>
+  <div class="col" style="width:260px;gap:8px" data-screen-label="frame 3 executing">
+    <div class="lbl">FRAME 3 — executing</div>
+    <div class="b col" style="flex:1;padding:8px;gap:6px">
+      <div class="panelhd"><span>EXECUTING…</span><span>14/23</span></div>
+      <div class="soft" style="height:10px;border-radius:99px;overflow:hidden"><div style="width:60%;height:100%;background:#2a78d6"></div></div>
+      <div class="dark mono col" style="padding:6px 8px;font-size:10.5px;gap:2px"><span>✓ blog/42 unpublished</span><span>✓ blog/44 unpublished</span><span>⟳ page/news…</span></div>
+      <div class="row"><span class="btn">pause</span><span class="btn" style="color:#c2543a;border-color:#c2543a">abort</span></div>
+      <div class="lbl">safe to close — runs server-side, notifies on finish</div>
+    </div>
+  </div>
+  <span class="flowarrow">→</span>
+  <div class="col" style="width:260px;gap:8px" data-screen-label="frame 4 done">
+    <div class="lbl">FRAME 4 — result + undo window</div>
+    <div class="b col" style="flex:1;padding:8px;gap:6px">
+      <div class="panelhd"><span>✓ DONE · 23/23</span><span class="lbl">4.2s</span></div>
+      <div class="lbl">saved to history · repeatable as one-liner:</div>
+      <div class="dark mono" style="padding:4px 8px;font-size:10.5px">strata run bulk-unpub-8f2</div>
+      <div class="b row" style="padding:4px 8px;justify-content:space-between;border-color:#2a78d6"><span style="font-size:12px;color:#2a78d6">↩ undo — 9:41 left</span><span class="lbl">snapshot kept</span></div>
+      <div class="row"><span class="btn">save as runbook</span><span class="btn">share log</span></div>
+    </div>
+    <div class="hand">✎ every mutating run gets a snapshot + timed undo; history makes any run replayable</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+
+<p class="dv-next">Try next: “combine <a class="dv-oid" href="#1a">1a</a>’s panels with <a class="dv-oid" href="#1b">1b</a>’s console as the shell” · “wire the dialog version of <a class="dv-oid" href="#1d">1d</a>” · “go deeper on the graph view” · “new directions”</p>
+</section>
+
+</x-dc>
+</body>
+</html>
